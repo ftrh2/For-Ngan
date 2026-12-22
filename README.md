@@ -29,6 +29,8 @@ dari branch utama supaya game bisa dimainkan langsung dari browser.
 - **Joystick kiri bawah (WALK)** — berjalan
 - **Tombol putar & RESET kanan bawah** — memutar pandangan / kembali ke awal
 - **Keyboard fisik** — tombol yang sama ikut tertekan (WASD / panah untuk berjalan)
+- **Tombol ♪ Music on/off kanan atas** — menyalakan/mematikan backsound
+  menenangkan (musik kotak musik lembut, mulai setelah sentuhan pertama)
 
 ## Isi repository
 

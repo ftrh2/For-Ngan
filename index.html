@@ -59,6 +59,21 @@
   #pad button:active { background: rgba(61, 42, 28, .8); }
   #pad button small { font-size: 9px; display: block; line-height: 1; margin-top: -2px; }
 
+  /* tombol backsound kecil di kanan atas */
+  #musicBtn {
+    position: fixed; z-index: 6; right: 16px;
+    top: calc(14px + env(safe-area-inset-top, 0px));
+    min-height: 40px; padding: 8px 14px; border-radius: 999px;
+    border: 2px solid rgba(255, 243, 226, .5);
+    background: rgba(61, 42, 28, .55); color: #fff3e2;
+    font-family: inherit; font-size: 13px; font-weight: 800;
+    cursor: pointer; touch-action: manipulation;
+    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+    box-shadow: 0 4px 12px rgba(61, 42, 28, .3);
+  }
+  #musicBtn:active { background: rgba(61, 42, 28, .8); }
+  #musicBtn.off { opacity: .65; }
+
   #loading, #errorBox {
     position: fixed; inset: 0; z-index: 10; display: grid; place-items: center;
     background: linear-gradient(180deg, #16283f, #0b1626); text-align: center; padding: 24px;
@@ -118,6 +133,7 @@
   <button id="btnRight" aria-label="Turn right">&#8631;</button>
   <button id="btnReset" aria-label="Reset view">&#8962;<small>RESET</small></button>
 </div>
+<button id="musicBtn" aria-label="Toggle background music" aria-pressed="true">&#9834; Music on</button>
 
 <div id="loading"><div class="box">
   <div class="spin"></div>
@@ -6106,7 +6122,7 @@ function __asset(path) {
      menahan puncak saat banyak tombol ditekan cepat bersamaan
      (polifonik: tiap tekanan sumber suaranya sendiri, boleh
      tumpang tindih), jadi tetap keras dan jernih tanpa pecah. */
-  var audioCtx = null, masterGain = null;
+  var audioCtx = null, masterGain = null, limiterNode = null;
   var sealBuffer = null, sealLoading = false;
   var catBuffer = null, catLoading = false;
   function ensureAudio() {
@@ -6117,7 +6133,7 @@ function __asset(path) {
       // limiter lembut: hanya menahan puncak (terutama saat
       // banyak suara tumpang tindih) supaya tidak clipping;
       // tekanan tunggal hampir tidak tersentuh, jadi tidak kasar
-      var limiter = audioCtx.createDynamicsCompressor();
+      var limiter = limiterNode = audioCtx.createDynamicsCompressor();
       limiter.threshold.value = -3;
       limiter.knee.value = 6;
       limiter.ratio.value = 12;
@@ -6159,6 +6175,169 @@ function __asset(path) {
       try { ensureAudio(); } catch (e) {}
     }, { passive: true });
   });
+
+  /* ---------- backsound menenangkan (WebAudio, tanpa file) ----------
+     Musik kotak musik / piano lembut + pad hangat, dibuat langsung
+     dengan osilator: progresi Am7 - Fmaj7 - Cmaj7 - G6 yang berputar
+     pelan (satu akor 4,8 detik), nada melodi jarang-jarang dengan
+     gema delay tipis, bass lembut di awal tiap akor. Volumenya jauh
+     di bawah suara "ah!"/"meow!" tombol. Mulai sesudah interaksi
+     pertama (aturan browser) dengan fade-in, jeda saat halaman
+     tersembunyi / overlay putar HP tampil, dan bisa dimatikan lewat
+     tombol "Music on/off" di kanan atas. Scheduler lookahead ringan
+     (cek 4x/detik, jadwalkan 0,7 detik ke depan). */
+  var musicOn = true, musicStarted = false, musicPlaying = false;
+  var musicGain = null, musicDelaySend = null, musicTimer = null;
+  var musicNextBar = 0, musicBarIndex = 0;
+  var MUSIC_BAR = 4.8;               // detik per akor
+  var MUSIC_VOL = 0.9;               // gain induk musik (isi nadanya kecil)
+  var MUSIC_CHORDS = [
+    { pad: [57, 60, 64, 67], bass: 45,
+      melody: [[0, 76, .105], [1.5, 72, .085], [2.5, 69, .08], [3.5, 72, .075]] },
+    { pad: [53, 57, 60, 64], bass: 41,
+      melody: [[0, 77, .1], [1.5, 76, .08], [2.5, 72, .085], [3.5, 69, .07]] },
+    { pad: [55, 60, 64, 71], bass: 48,
+      melody: [[0, 76, .1], [1.5, 79, .07], [2.5, 76, .085], [3.5, 72, .075]] },
+    { pad: [55, 59, 62, 64], bass: 43,
+      melody: [[0, 74, .095], [1.5, 71, .08], [2.5, 74, .08], [3.5, 67, .07]] }
+  ];
+  function midiHz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+  function buildMusicGraph() {
+    if (musicGain || !audioCtx) return;
+    musicGain = audioCtx.createGain();
+    musicGain.gain.value = 0;
+    musicGain.connect(limiterNode || audioCtx.destination);
+    // gema delay sangat tipis supaya nada kotak musik terasa lapang
+    var delay = audioCtx.createDelay(1.0);
+    delay.delayTime.value = 0.38;
+    var fb = audioCtx.createGain(); fb.gain.value = 0.24;
+    var damp = audioCtx.createBiquadFilter();
+    damp.type = "lowpass"; damp.frequency.value = 1800;
+    var wet = audioCtx.createGain(); wet.gain.value = 0.16;
+    musicDelaySend = audioCtx.createGain(); musicDelaySend.gain.value = 1;
+    musicDelaySend.connect(delay);
+    delay.connect(damp); damp.connect(fb); fb.connect(delay);
+    delay.connect(wet); wet.connect(musicGain);
+  }
+  function musicBoxNote(midi, at, vel) {
+    // nada kotak musik: fundamental + harmonik tipis, decay panjang
+    var out = audioCtx.createGain();
+    out.gain.setValueAtTime(0, at);
+    out.gain.linearRampToValueAtTime(vel, at + 0.008);
+    out.gain.exponentialRampToValueAtTime(0.0001, at + 2.4);
+    out.connect(musicGain); out.connect(musicDelaySend);
+    [[1, 1], [2, 0.16], [3, 0.07]].forEach(function (h) {
+      var o = audioCtx.createOscillator();
+      o.type = "sine"; o.frequency.value = midiHz(midi) * h[0];
+      var g = audioCtx.createGain(); g.gain.value = h[1];
+      o.connect(g); g.connect(out);
+      o.start(at); o.stop(at + 2.5);
+    });
+  }
+  function scheduleMusicBar(bar, at) {
+    var chord = MUSIC_CHORDS[bar % MUSIC_CHORDS.length];
+    // pad hangat: dua osilator segitiga ter-detune per nada akor,
+    // lewat lowpass, attack/release lambat menyatu ke akor berikut
+    var padFilter = audioCtx.createBiquadFilter();
+    padFilter.type = "lowpass"; padFilter.frequency.value = 850;
+    var padGain = audioCtx.createGain();
+    padGain.gain.setValueAtTime(0, at);
+    padGain.gain.linearRampToValueAtTime(1, at + 1.8);
+    padGain.gain.setValueAtTime(1, at + MUSIC_BAR - 0.4);
+    padGain.gain.linearRampToValueAtTime(0, at + MUSIC_BAR + 1.8);
+    padFilter.connect(padGain); padGain.connect(musicGain);
+    chord.pad.forEach(function (m) {
+      [-4, 4].forEach(function (cents) {
+        var o = audioCtx.createOscillator();
+        o.type = "triangle"; o.frequency.value = midiHz(m);
+        o.detune.value = cents;
+        var g = audioCtx.createGain(); g.gain.value = 0.011;
+        o.connect(g); g.connect(padFilter);
+        o.start(at); o.stop(at + MUSIC_BAR + 1.9);
+      });
+    });
+    // bass lembut di awal akor
+    var bass = audioCtx.createOscillator();
+    bass.type = "sine"; bass.frequency.value = midiHz(chord.bass);
+    var bassGain = audioCtx.createGain();
+    bassGain.gain.setValueAtTime(0, at);
+    bassGain.gain.linearRampToValueAtTime(0.042, at + 0.25);
+    bassGain.gain.exponentialRampToValueAtTime(0.0001, at + MUSIC_BAR);
+    bass.connect(bassGain); bassGain.connect(musicGain);
+    bass.start(at); bass.stop(at + MUSIC_BAR + 0.1);
+    // melodi kotak musik yang jarang (offset dalam ketukan 1,2 dtk)
+    chord.melody.forEach(function (n) {
+      musicBoxNote(n[1], at + n[0] * (MUSIC_BAR / 4), n[2]);
+    });
+  }
+  function musicShouldPlay() {
+    return musicOn && musicStarted && !document.hidden &&
+      !window.__rotatePaused;
+  }
+  function musicTick() {
+    if (!musicShouldPlay()) { updateMusic(); return; }
+    while (musicNextBar < audioCtx.currentTime + 0.7) {
+      scheduleMusicBar(musicBarIndex, musicNextBar);
+      musicBarIndex++;
+      musicNextBar += MUSIC_BAR;
+    }
+  }
+  function updateMusic() {
+    if (!audioCtx) return;
+    buildMusicGraph();
+    if (!musicGain) return;
+    var now = audioCtx.currentTime;
+    if (musicShouldPlay() && !musicPlaying) {
+      musicPlaying = true;
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      musicNextBar = now + 0.15;
+      musicGain.gain.cancelScheduledValues(now);
+      musicGain.gain.setValueAtTime(musicGain.gain.value, now);
+      musicGain.gain.linearRampToValueAtTime(MUSIC_VOL, now + 2.8);
+      musicTick();
+      musicTimer = setInterval(musicTick, 250);
+    } else if (!musicShouldPlay() && musicPlaying) {
+      musicPlaying = false;
+      if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+      musicGain.gain.cancelScheduledValues(now);
+      musicGain.gain.setValueAtTime(musicGain.gain.value, now);
+      musicGain.gain.linearRampToValueAtTime(0, now + 0.6);
+    }
+  }
+  function startMusicFromInteraction(ev) {
+    // ketukan pertama pada tombol Music sendiri jangan menyalakan
+    // musik dulu (pengguna mungkin justru mau mematikannya)
+    if (ev && ev.target && ev.target.closest &&
+        ev.target.closest("#musicBtn")) return;
+    if (!musicStarted) {
+      musicStarted = true;
+      try { ensureAudio(); } catch (e) {}
+    }
+    updateMusic();
+  }
+  ["pointerdown", "touchstart", "keydown"].forEach(function (ev) {
+    window.addEventListener(ev, startMusicFromInteraction,
+      { passive: true });
+  });
+  document.addEventListener("visibilitychange", updateMusic);
+  window.addEventListener("resize", updateMusic);
+  window.addEventListener("orientationchange", updateMusic);
+  window.addEventListener("rotatepause", updateMusic);
+  var musicBtn = document.getElementById("musicBtn");
+  if (musicBtn) {
+    musicBtn.addEventListener("click", function () {
+      musicOn = !musicOn;
+      musicBtn.innerHTML = musicOn ? "&#9834; Music on"
+                                   : "&#9834; Music off";
+      musicBtn.classList.toggle("off", !musicOn);
+      musicBtn.setAttribute("aria-pressed", musicOn ? "true" : "false");
+      if (musicOn) {
+        musicStarted = true;
+        try { ensureAudio(); } catch (e) {}
+      }
+      updateMusic();
+    });
+  }
 
   /* Satu suara per tekanan, dipilih dari penghuni tombolnya:
      ada kucing di atasnya (CAT_KEYS) -> HANYA "meow!", selain
@@ -7998,6 +8177,11 @@ function __asset(path) {
     catKeys: CAT_KEYS,
     getTypedText: function () { return typedText; },
     getPressCount: function () { return pressCount; },
+    getMusicState: function () {
+      return { on: musicOn, started: musicStarted,
+        playing: musicPlaying,
+        gain: musicGain ? musicGain.gain.value : 0 };
+    },
     // culling depan-saja: matikan untuk membandingkan
     // beban render sebelum/sesudah di pandangan yang sama
     setCullingEnabled: setCullingEnabled,
