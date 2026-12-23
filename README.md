@@ -25,9 +25,13 @@ berisi model 3D, tekstur, dan suara game, dan dimuat otomatis oleh
 dari branch utama supaya game bisa dimainkan langsung dari browser.
 
 - **Seret mouse / layar** — menoleh, mengikuti gerakan secara langsung
+- **Cubit dua jari / roda mouse** — zoom kamera mendekat/menjauh
+  (0,8x–2,8x, halus; mencubit tidak ikut menekan tombol atau
+  memutar pandangan)
 - **Ketuk anjing laut / kucing** — menekan tombol di bawahnya
 - **Joystick kiri bawah (WALK)** — berjalan
 - **Tombol putar & RESET kanan bawah** — memutar pandangan / kembali ke awal
+  (RESET juga mengembalikan zoom ke bawaan)
 - **Keyboard fisik** — tombol yang sama ikut tertekan (WASD / panah untuk berjalan)
 - **Tombol ♪ Music on/off kanan atas** — menyalakan/mematikan backsound
   menenangkan (musik kotak musik lembut, mulai setelah sentuhan pertama)

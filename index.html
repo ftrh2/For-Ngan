@@ -4894,7 +4894,6 @@ three/build/three.module.js:
    * SPDX-License-Identifier: MIT
    *)
 */
-
 </script>
 <script src="assets-data-1.js"></script>
 <script src="assets-data-2.js"></script>
@@ -5164,8 +5163,8 @@ function __asset(path) {
   scene.add(lampLight);
   // tumpahan cahaya layar monitor ke keyboard & meja
   var monitorGlow = new THREE.SpotLight(0xbfe0ff, 10, 8, 0.95, 1, 1.8);
-  monitorGlow.position.set(-0.9, 1.5, -4.5);
-  monitorGlow.target.position.set(-0.7, 0, -2.4);
+  monitorGlow.position.set(-0.85, 1.5, -4.5);
+  monitorGlow.target.position.set(-0.8, 0, -2.85);
   scene.add(monitorGlow); scene.add(monitorGlow.target);
 
   // tekstur radial lembut untuk semua halo cahaya
@@ -5293,7 +5292,13 @@ function __asset(path) {
      meja ini menghadap -z (keyboard, monitor, jendela).
      ============================================================ */
   var TABLE = { w: 11.25, d: 5.25, topY: 0, cx: 0, cz: -3 };
-  var KB_X = -0.9, KB_Z = -3.55;   // pusat keyboard seal/kucing di meja
+  // pusat keyboard seal/kucing di meja (diperbesar 1,35x
+  // dari skala sebelumnya supaya mudah terlihat di HP layar
+  // kecil: tapaknya x sekitar -2,74..1,14, z -4,23..-2,53,
+  // seluruhnya di atas meja, bercelah dari monitor di
+  // belakangnya, gelas di depan-kiri, pensil di kanan, dan
+  // tumpukan buku di kiri)
+  var KB_X = -0.8, KB_Z = -3.38;
 
   var bedroomHolder = new THREE.Group();
   bedroomHolder.position.set(11.375, -4.85, -10.625);
@@ -5520,16 +5525,16 @@ function __asset(path) {
     scene.add(grp);
     return grp;
   }
-  // mug oranye di depan-kiri keyboard: pusat x -2,35,
-  // z -2,30 (tepi kiri keyboard x sekitar -2,34, tepi
-  // depannya z sekitar -2,92; tatakan gelas berakhir
-  // z sekitar -2,79), jadi gelasnya jelas terlihat dari
-  // pandangan awal, tidak menutupi tombol mana pun, dan
-  // tidak menabrak tumpukan buku depan-kiri (tepi
-  // timurnya x sekitar -2,91). Uap kopi & unit culling
-  // gelas mengikuti posisi ini otomatis lewat
+  // mug oranye di depan-kiri keyboard yang sudah
+  // diperbesar: pusat x -2,32, z -1,85 (sudut depan-kiri
+  // keyboard x sekitar -2,74, z sekitar -2,53; tatakan
+  // gelas berakhir z sekitar -2,34), jadi gelasnya jelas
+  // terlihat dari pandangan awal, tidak menutupi tombol
+  // mana pun, dan tidak menabrak tumpukan buku depan-kiri
+  // (tepi timurnya x sekitar -2,91). Uap kopi & unit
+  // culling gelas mengikuti posisi ini otomatis lewat
   // mugGrp.position.
-  var mugGrp = mug(-2.35, -2.30, 0xe2704e);
+  var mugGrp = mug(-2.32, -1.85, 0xe2704e);
 
   // Buku di samping keyboard, dibangun seperti buku sungguhan:
   // sampul atas + sampul bawah + punggung terpisah, dan blok halaman
@@ -5635,13 +5640,13 @@ function __asset(path) {
      animasi, tekstur 256px — sudah ringan). Ukuran aslinya
      lebar 1,20 x tinggi 0,85 x dalam 0,38, layarnya sudah
      menghadap +z (ke pemain). Diskala seragam sampai
-     lebarnya 3,4 — sedikit lebih lebar dari keyboard
-     (2,88) seperti monitor sungguhan, tingginya sekitar
-     2,41, dalamnya sekitar 1,08. Pusatnya x -0,9 (tengah
-     keyboard), z -5,02: belakangnya z sekitar -5,56 dekat
+     lebarnya 3,4 — sedikit lebih ramping dari keyboard
+     yang diperbesar (3,88), tingginya sekitar
+     2,41, dalamnya sekitar 1,08. Pusatnya x -0,9 (hampir
+     tengah keyboard), z -5,02: belakangnya z sekitar -5,56 dekat
      tepi belakang meja (-5,625) di depan jendela, kaki
      depannya z sekitar -4,48 dengan celah dari tepi
-     belakang keyboard (z sekitar -4,19). Tepi kirinya
+     belakang keyboard (z sekitar -4,23). Tepi kirinya
      x -2,6 tidak menyentuh buku belakang-kiri (tepi timur
      sekitar -3,92), tepi kanannya x 0,8 jauh dari seal
      putih besar (mulai x sekitar 2,87). Alasnya rata di
@@ -5661,10 +5666,10 @@ function __asset(path) {
   var TABLE_OBSTACLES = [
     { x: -4.60, z: -4.60, hx: 0.78, hz: 1.02 },
     { x: -4.75, z: -2.60, hx: 0.72, hz: 0.98 },
-    { x: -3.55, z: -1.35, hx: 0.74, hz: 0.96 },
-    { x: mugGrp.position.x, z: mugGrp.position.z, hx: 0.55, hz: 0.52 },
+    { x: -3.55, z: -1.35, hx: 0.70, hz: 0.92 },
+    { x: mugGrp.position.x, z: mugGrp.position.z, hx: 0.50, hz: 0.45 },
     { x: MONITOR.x, z: MONITOR.z, hx: 1.85, hz: 0.45 },
-    { x: LAMP.x, z: LAMP.z, hx: 0.52, hz: 0.52 }
+    { x: LAMP.x, z: LAMP.z, hx: 0.48, hz: 0.45 }
   ];
 
   new THREE.GLTFLoader().load(__asset("assets/monitor.glb"), function (gltf) {
@@ -5934,7 +5939,14 @@ function __asset(path) {
   });
 
   /* ---------- keyboard (model kiriman Fathur) ---------- */
-  var KB_SCALE = 1.15;   // lebar keyboard jadi 2,88 di meja kamar
+  // skala seragam grup keyboard: 1,35x dari skala
+  // sebelumnya (1,15), lebar keyboard jadi 3,88 di meja
+  // kamar. Semua keycap, kerah casing, anchor tekan, dan
+  // penghuni seal/kucing adalah anak grup ini, jadi
+  // semuanya ikut membesar proporsional tanpa tertarik;
+  // culling per tombol, kontak keycap, dan kotak tabrakan
+  // di bawah membaca KB_SCALE yang sama.
+  var KB_SCALE = 1.5525;
   var keyboardGroup = new THREE.Group();
   keyboardGroup.scale.setScalar(KB_SCALE);
   keyboardGroup.position.set(KB_X, TABLE.topY, KB_Z);
@@ -7521,8 +7533,8 @@ function __asset(path) {
   }
 
   /* ---------- pemain first-person di atas meja ---------- */
-  var EYE = 1.15;   // tinggi mata sebanding meja kamar
-  var player = { pos: new THREE.Vector3(0.65, TABLE.topY + EYE, -0.95), yaw: 0, pitch: 0, vel: new THREE.Vector3() };
+  var EYE = 1.30;   // tinggi mata, sedikit naik mengikuti keyboard yang diperbesar
+  var player = { pos: new THREE.Vector3(0.55, TABLE.topY + EYE, -0.78), yaw: 0, pitch: 0, vel: new THREE.Vector3() };
   // sasaran pandangan: seretan mouse/sentuh menerapkannya LANGSUNG
   // ke player.yaw/pitch di event pointermove (1:1, tanpa interpolasi
   // dan tanpa lag mengejar). Sasaran ini hanya dipakai tombol putar,
@@ -7536,17 +7548,31 @@ function __asset(path) {
   // miring badan) dihitung dari selisih terhadap nilai ini
   var lastFrameYaw = 0;
   var baseFov = 60, curFov = 60;
+  // zoom kamera lewat FOV (posisi pemain tidak berubah, jadi
+  // tidak ada risiko menabrak meja/keyboard): 1 = pandangan
+  // bawaan, cubit dua jari / roda mouse mengubah zoomTarget,
+  // zoom nyata mengejarnya halus tiap frame di loop. Batasnya
+  // 0,8x (sedikit lebih lebar) sampai 2,8x (FOV sekitar 21
+  // derajat di landscape, cukup dekat untuk membaca tombol
+  // di HP layar kecil tanpa distorsi berlebihan).
+  var ZOOM_MIN = 0.8, ZOOM_MAX = 2.8;
+  var zoom = 1, zoomTarget = 1;
+  function clampZoom(v) {
+    return Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, v));
+  }
 
   function frameStart() {
     var aspect = window.innerWidth / Math.max(1, window.innerHeight);
     // mulai di permukaan meja sisi kursi, menghadap keyboard
-    // dengan monitor + jendela di belakangnya; portrait dari
-    // sudut kanan-depan meja supaya keyboard, seal besar,
-    // dan kertas hitam sama-sama masuk bingkai
-    if (aspect < 0.7) startPos.set(2.05, TABLE.topY + 2.05, -0.80);
-    else if (aspect < 1.1) startPos.set(1.45, TABLE.topY + 1.55, -0.85);
-    else startPos.set(0.65, TABLE.topY + EYE, -0.95);
-    var target = new THREE.Vector3(KB_X, TABLE.topY + 0.28, KB_Z);
+    // yang diperbesar dengan monitor + jendela di
+    // belakangnya: di landscape HP keyboard memenuhi
+    // bingkai tapi sudut-sudutnya tetap masuk; portrait
+    // dari sudut kanan-depan meja supaya keyboard, seal
+    // besar, dan kertas hitam sama-sama masuk bingkai
+    if (aspect < 0.7) startPos.set(2.05, TABLE.topY + 2.20, -0.80);
+    else if (aspect < 1.1) startPos.set(1.45, TABLE.topY + 1.70, -0.85);
+    else startPos.set(0.55, TABLE.topY + EYE, -0.78);
+    var target = new THREE.Vector3(KB_X, TABLE.topY + 0.36, KB_Z);
     var dir = target.clone().sub(startPos);
     startYaw = Math.atan2(-dir.x, -dir.z);
     startPitch = Math.asin(dir.y / dir.length());
@@ -7561,14 +7587,26 @@ function __asset(path) {
     lastFrameYaw = startYaw;
     player.vel.set(0, 0, 0);
     turnVel = 0; bobIntensity = 0; lean = 0;
+    // RESET juga mengembalikan zoom ke bawaan (1x) seketika,
+    // sama seperti posisi/pandangan yang langsung kembali
+    zoom = 1; zoomTarget = 1;
+    curFov = baseFov;
+    camera.fov = curFov;
+    camera.updateProjectionMatrix();
   }
   document.getElementById("btnReset").addEventListener("click", resetView);
 
   // batas jalan di permukaan meja kamar (tepi meja
   // x +-5,625, z -5,625..-0,375) + tabrakan keyboard
   var BOUNDS = { x: 5.28, zMin: -5.28, zMax: -0.72 };
+  // kotak tabrakan keyboard yang diperbesar: tapak casing
+  // lokalnya x +-1,25, z +-0,55, dilebarkan 0,22 untuk
+  // badan pemain; tetap bercelah dari kotak monitor di
+  // belakang, gelas di depan-kiri, dan lampu di kanan,
+  // jadi tidak ada kotak tabrakan yang saling tumpang
+  // tindih dan jalur di depan keyboard tetap terbuka
   var KB_BOX = { cx: KB_X, cz: KB_Z,
-    hx: 1.25 * KB_SCALE + 0.28, hz: 0.65 * KB_SCALE + 0.28 };
+    hx: 1.25 * KB_SCALE + 0.22, hz: 0.55 * KB_SCALE + 0.22 };
   function collide(p, vel) {
     // mentok tepi meja / keyboard: kecepatan arah itu dimatikan,
     // jadi badan meluncur menyusuri sisi, tidak terus mendorong
@@ -7646,15 +7684,62 @@ function __asset(path) {
     candidate: null, moved: false, downAt: 0, heldEngaged: false,
     dragging: false   // sedang menyeret untuk melihat (langsung 1:1)
   };
+  /* Cubit dua jari untuk zoom: semua pointer yang sedang
+     menyentuh canvas dicatat. Begitu ada dua, gerakan itu
+     adalah cubit (zoom), BUKAN seret-lihat dan BUKAN ketukan:
+     kandidat tombol jari pertama dibatalkan (dilepas kalau
+     sudah tertahan) dan pandangan tidak ikut berputar.
+     Jarak antarjari dibandingkan dengan jarak sebelumnya,
+     jadi zoom mengikuti gerakan cubit secara bertahap tanpa
+     lompatan. Saat satu jari diangkat, jari yang tersisa
+     tidak langsung jadi seretan/ketukan (itu akan membuat
+     pandangan melompat) — ia baru aktif lagi setelah semua
+     jari diangkat dan menyentuh ulang. */
+  var canvasPointers = {};   // pointerId -> {x, y}
+  var pinch = { active: false, dist: 0 };
+  function pinchDistance() {
+    var pts = Object.keys(canvasPointers)
+      .map(function (id) { return canvasPointers[id]; });
+    if (pts.length < 2) return 0;
+    return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+  }
+  function cancelLookForPinch() {
+    if (look.heldEngaged && look.candidate !== null)
+      releaseKey(look.candidate);
+    look.id = null; look.candidate = null;
+    look.heldEngaged = false; look.dragging = false;
+    look.moved = true;
+  }
   canvas.addEventListener("pointerdown", function (e) {
+    canvasPointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    canvas.setPointerCapture(e.pointerId);
+    if (Object.keys(canvasPointers).length >= 2) {
+      // jari kedua turun: mulai cubit, batalkan seret/ketuk
+      pinch.active = true;
+      pinch.dist = pinchDistance();
+      cancelLookForPinch();
+      return;
+    }
     look.id = e.pointerId; look.lx = e.clientX; look.ly = e.clientY;
     look.sx = e.clientX; look.sy = e.clientY;
     look.candidate = pickKey(e.clientX, e.clientY);
     look.moved = false; look.heldEngaged = false; look.dragging = false;
     look.downAt = performance.now();
-    canvas.setPointerCapture(e.pointerId);
   });
   canvas.addEventListener("pointermove", function (e) {
+    if (canvasPointers[e.pointerId]) {
+      canvasPointers[e.pointerId].x = e.clientX;
+      canvasPointers[e.pointerId].y = e.clientY;
+    }
+    if (pinch.active) {
+      // sedang mencubit: hanya zoom yang berubah, pandangan
+      // dan tombol tidak disentuh sama sekali
+      var dist = pinchDistance();
+      if (dist > 0 && pinch.dist > 0)
+        zoomTarget = clampZoom(zoomTarget * dist / pinch.dist);
+      if (dist > 0) pinch.dist = dist;
+      return;
+    }
     if (look.id !== e.pointerId) {
       // hover mouse: kursor tangan di atas tombol + sorotan tipis
       if (e.pointerType === "mouse" && !e.buttons) {
@@ -7682,13 +7767,32 @@ function __asset(path) {
     // disamakan supaya tidak ada sisa gerakan menyusul setelah
     // seretan dilepas.
     look.dragging = true;
-    targetYaw -= dx * 0.0036;
-    targetPitch -= dy * 0.0036;
+    // saat zoom dekat, seretan yang sama terasa lebih cepat
+    // di layar, jadi sensitivitasnya dikecilkan sebanding
+    // zoom supaya membidik tombol tetap terkendali
+    var lookSens = 0.0036 / zoom;
+    targetYaw -= dx * lookSens;
+    targetPitch -= dy * lookSens;
     targetPitch = Math.max(-1.35, Math.min(1.25, targetPitch));
     player.yaw = targetYaw;
     player.pitch = targetPitch;
   });
   function endLook(e) {
+    delete canvasPointers[e.pointerId];
+    if (pinch.active) {
+      // jari cubit diangkat: tidak ada ketukan/seretan yang
+      // menyusul dari jari mana pun. Kalau masih ada dua
+      // jari lain, cubit lanjut dengan jarak acuan baru
+      // supaya zoom tidak melompat; kalau tinggal satu,
+      // cubit selesai dan jari sisa itu diam sampai lepas.
+      if (Object.keys(canvasPointers).length >= 2) {
+        pinch.dist = pinchDistance();
+      } else {
+        pinch.active = false; pinch.dist = 0;
+      }
+      cancelLookForPinch();
+      return;
+    }
     if (look.id !== e.pointerId) return;
     if (e.type === "pointerup" && look.candidate !== null && !look.moved &&
         performance.now() - look.downAt < 900) {
@@ -7702,6 +7806,22 @@ function __asset(path) {
   }
   canvas.addEventListener("pointerup", endLook);
   canvas.addEventListener("pointercancel", endLook);
+
+  // roda mouse / cubit trackpad untuk zoom di desktop:
+  // gulir ke atas mendekat, ke bawah menjauh, dibatasi
+  // ZOOM_MIN..ZOOM_MAX dan dihaluskan di loop. preventDefault
+  // supaya halaman tidak ikut bergulir / browser tidak zoom.
+  canvas.addEventListener("wheel", function (e) {
+    e.preventDefault();
+    if (window.__rotatePaused) return;
+    var delta = e.deltaY;
+    if (e.deltaMode === 1) delta *= 16;        // baris (Firefox)
+    else if (e.deltaMode === 2) delta *= 400;  // halaman
+    // cubit trackpad datang sebagai ctrl+wheel dengan delta
+    // kecil, jadi sensitivitasnya lebih besar
+    var sens = e.ctrlKey ? 0.01 : 0.0015;
+    zoomTarget = clampZoom(zoomTarget * Math.exp(-delta * sens));
+  }, { passive: false });
 
   var keysDown = {};
   var KEYMAP = {
@@ -7803,6 +7923,8 @@ function __asset(path) {
       releaseKey(look.candidate);
     look.id = null; look.candidate = null;
     look.heldEngaged = false; look.dragging = false;
+    canvasPointers = {};
+    pinch.active = false; pinch.dist = 0;
     Object.keys(physHeld).forEach(function (code) {
       releaseKey(physHeld[code]);
       delete physHeld[code];
@@ -7816,7 +7938,9 @@ function __asset(path) {
     canvas.style.width = w + "px"; canvas.style.height = h + "px";
     camera.aspect = w / h;
     baseFov = camera.aspect < 0.8 ? 84 : (camera.aspect < 1.2 ? 68 : 60);
-    curFov = baseFov;
+    // zoom yang sedang aktif dipertahankan saat resize/putar
+    // layar, hanya FOV dasarnya yang menyesuaikan aspek
+    curFov = Math.min(95, baseFov / zoom);
     camera.fov = curFov;
     camera.updateProjectionMatrix();
   }
@@ -7857,8 +7981,10 @@ function __asset(path) {
         // penghuni tombolnya (model & seal termuat menyusul,
         // semuanya di dalam kotak ini)
         keyboardUnit = registerCullBox([child], new THREE.Box3(
-          new THREE.Vector3(KB_X - 1.55, TABLE.topY, KB_Z - 0.85),
-          new THREE.Vector3(KB_X + 1.55, TABLE.topY + 0.75, KB_Z + 0.85)),
+          new THREE.Vector3(KB_X - 1.35 * KB_SCALE, TABLE.topY,
+            KB_Z - 0.74 * KB_SCALE),
+          new THREE.Vector3(KB_X + 1.35 * KB_SCALE,
+            TABLE.topY + 0.65 * KB_SCALE, KB_Z + 0.74 * KB_SCALE)),
           0.6, "keyboard");
         return;
       }
@@ -7990,9 +8116,20 @@ function __asset(path) {
       );
       camera.rotation.set(player.pitch + pitchBob, player.yaw, rollBob + lean);
 
-      /* ----- FOV melebar tipis saat lari kencang ----- */
-      var fovTarget = baseFov + (!reduced && keysDown.shift && actualSpeed > 4.6 ? 4.5 : 0);
-      curFov += (fovTarget - curFov) * (1 - Math.exp(-dt * 5));
+      /* ----- zoom cubit/roda mouse + FOV melebar tipis
+             saat lari kencang. zoom nyata mengejar sasarannya
+             halus (tanpa lompatan saat mencubit/gulir), lalu
+             FOV mengikuti zoom itu; bonus lari dibagi zoom
+             supaya proporsinya sama di semua tingkat zoom,
+             dan FOV dibatasi 95 derajat supaya zoom keluar
+             di layar tegak tidak terdistorsi berlebihan. ----- */
+      zoom += (zoomTarget - zoom)
+        * (reduced ? 1 : 1 - Math.exp(-dt * 12));
+      if (Math.abs(zoomTarget - zoom) < 0.0005) zoom = zoomTarget;
+      var fovTarget = Math.min(95, baseFov / zoom
+        + (!reduced && keysDown.shift && actualSpeed > 4.6
+          ? 4.5 / zoom : 0));
+      curFov += (fovTarget - curFov) * (1 - Math.exp(-dt * 16));
       if (Math.abs(curFov - camera.fov) > 0.01) {
         camera.fov = curFov;
         camera.updateProjectionMatrix();
@@ -8182,6 +8319,14 @@ function __asset(path) {
         playing: musicPlaying,
         gain: musicGain ? musicGain.gain.value : 0 };
     },
+    // zoom kamera (cubit dua jari / roda mouse): 1 = bawaan
+    getZoom: function () {
+      return { zoom: zoom, target: zoomTarget, fov: camera.fov,
+        baseFov: baseFov, min: ZOOM_MIN, max: ZOOM_MAX,
+        pinching: pinch.active };
+    },
+    setZoom: function (v) { zoomTarget = clampZoom(v); return zoomTarget; },
+    resetView: resetView,
     // culling depan-saja: matikan untuk membandingkan
     // beban render sebelum/sesudah di pandangan yang sama
     setCullingEnabled: setCullingEnabled,
