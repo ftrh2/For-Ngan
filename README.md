@@ -11,10 +11,11 @@ menyala di samping monitor dekat anjing laut putih besar, tiga
 tumpukan buku, gelas oranye, pensil, dan kertas hitam bergambar.
 Cahaya bulan masuk dari jendela.
 
-**Di HP, mainkan secara horizontal (landscape).** Kalau HP tegak
-(portrait), game menampilkan pesan "Please rotate your phone" dan
-input dijeda sampai HP diputar. Ketuk pesan itu untuk fullscreen dan
-mengunci landscape bila HP mendukungnya.
+**Di HP bisa dimainkan portrait maupun landscape.** Tidak ada
+peringatan putar HP di awal dan tidak ada kunci orientasi: kamera,
+FOV, dan kontrol menyesuaikan sendiri saat HP diputar, keyboard
+tetap terlihat di layar tegak, dan backsound tetap jalan di kedua
+orientasi.
 
 ## Cara main
 
